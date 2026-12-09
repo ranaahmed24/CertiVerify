@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Verify Certificate | CertiVerify</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Certificate Verifier home">
+            <span class="brand-mark" aria-hidden="true">C</span>
+            <span>CertiVerify</span>
+        </a>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <a href="admin.html" class="button button-outline">Admin Portal</a>
+            <button id="connectBtn" class="button button-outline" type="button">Connect MetaMask</button>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero">
+            <p class="eyebrow">Blockchain-backed credentials</p>
+            <h1>Verify a certificate.<br><span>Trust what you find.</span></h1>
+            <p class="hero-copy">Look up and validate an academic credential permanently recorded on the Sepolia test network.</p>
+        </section>
+
+        <div id="networkWarning" class="banner banner-warning hidden" role="status">
+            Switch MetaMask to the Sepolia network to use this application.
+        </div>
+        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+        <section class="panel" aria-labelledby="verifyHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Public lookup</p>
+                    <h2 id="verifyHeading">Verify a certificate</h2>
+                </div>
+                <span class="section-number">01</span>
+            </div>
+            <form id="verifyForm" class="lookup-form">
+                <label for="searchCertId">Certificate ID</label>
+                <div class="input-row">
+                    <input id="searchCertId" name="searchCertId" type="text" placeholder="e.g. CERT-2025-001" autocomplete="off" required>
+                    <button id="verifyBtn" class="button button-primary" type="submit">Verify certificate</button>
+                </div>
+                <p class="field-help">Certificate IDs are case-sensitive.</p>
+            </form>
+            <div id="resultContainer" class="result-container hidden" aria-live="polite"></div>
+        </section>
+
+        <p class="privacy-note">Certificate details are stored publicly on the blockchain. Do not enter sensitive personal information.</p>
+    </main>
+
+    <footer class="site-footer">
+        <span>Certificate records on Sepolia</span>
+        <span><a href="admin.html" style="color: inherit; text-decoration: underline;">Issuer Administration</a></span>
+    </footer>
+</body>
+</html>

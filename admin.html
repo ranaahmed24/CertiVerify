@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Admin Portal | CertiVerify</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Certificate Verifier home">
+            <span class="brand-mark" aria-hidden="true">C</span>
+            <span>CertiVerify</span>
+        </a>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <a href="index.html" class="button button-outline">Verify Certificate</a>
+            <button id="connectBtn" class="button button-outline" type="button">Connect MetaMask</button>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero">
+            <p class="eyebrow">Administrator portal</p>
+            <h1>Issue a certificate.<br><span>Anchor it on-chain.</span></h1>
+            <p class="hero-copy">Connect the contract deployer wallet to record immutable credentials on the Sepolia network.</p>
+        </section>
+
+        <div id="networkWarning" class="banner banner-warning hidden" role="status">
+            Switch MetaMask to the Sepolia network to use this application.
+        </div>
+        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+        <section class="panel" aria-labelledby="issueHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Administrator only</p>
+                    <h2 id="issueHeading">Issue a certificate</h2>
+                </div>
+                <span class="section-number">01</span>
+            </div>
+            <p class="section-copy">Connect the wallet that deployed the contract. Issuance requires an on-chain transaction.</p>
+            <form id="issueForm" class="issue-form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="certId">Certificate ID</label>
+                        <input id="certId" name="certId" type="text" placeholder="e.g. CERT-2025-001" required>
+                    </div>
+                    <div class="field">
+                        <label for="studentName">Student name</label>
+                        <input id="studentName" name="studentName" type="text" placeholder="Full name" required>
+                    </div>
+                    <div class="field">
+                        <label for="courseName">Course name</label>
+                        <input id="courseName" name="courseName" type="text" placeholder="Course or program" required>
+                    </div>
+                    <div class="field">
+                        <label for="issueDate">Issue date</label>
+                        <input id="issueDate" name="issueDate" type="date" required>
+                    </div>
+                </div>
+                <button id="submitBtn" class="button button-primary" type="submit" disabled>Connect wallet first</button>
+            </form>
+        </section>
+
+        <p class="privacy-note">Certificate details are stored publicly on the blockchain. Do not enter sensitive personal information.</p>
+    </main>
+
+    <footer class="site-footer">
+        <span>Certificate records on Sepolia</span>
+        <span>Always verify the contract address before use</span>
+    </footer>
+</body>
+</html>
