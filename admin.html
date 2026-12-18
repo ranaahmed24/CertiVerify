@@ -7,6 +7,7 @@
     <title>Admin Portal | CertiVerify</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 <body>
@@ -18,6 +19,7 @@
         <div style="display: flex; gap: 0.75rem; align-items: center;">
             <a href="index.html" class="button button-outline">Verify Certificate</a>
             <button id="connectBtn" class="button button-outline" type="button">Connect MetaMask</button>
+            <button id="logoutBtn" class="button button-outline hidden" type="button">Log Out</button>
         </div>
     </header>
 
@@ -109,10 +111,12 @@
             const dashboard = document.getElementById("adminDashboard");
             const loginForm = document.getElementById("adminLoginForm");
             const errorMsg = document.getElementById("loginError");
+            const logoutBtn = document.getElementById("logoutBtn");
 
             function unlockDashboard() {
                 loginScreen.style.display = "none";
                 dashboard.style.display = "block";
+                logoutBtn.classList.remove("hidden");
             }
 
             if (sessionStorage.getItem(SESSION_KEY) === "true") {
@@ -131,6 +135,15 @@
                 } else {
                     errorMsg.style.display = "block";
                 }
+            });
+
+            logoutBtn.addEventListener("click", function () {
+                sessionStorage.removeItem(SESSION_KEY);
+                loginForm.reset();
+                errorMsg.style.display = "none";
+                dashboard.style.display = "none";
+                logoutBtn.classList.add("hidden");
+                loginScreen.style.display = "flex";
             });
         })();
     </script>

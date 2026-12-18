@@ -20,6 +20,7 @@ let contractWithSigner = null;
 let userAddress = null;
 let isSepolia = false;
 let isAdmin = false;
+let currentPdfBlobUrl = null;
 
 const connectBtn = document.getElementById("connectBtn");
 const networkWarning = document.getElementById("networkWarning");
@@ -75,7 +76,7 @@ async function connectWallet() {
         if (window.ethereum) {
             showStatus("The wallet is still initializing. Please try again.", "warning");
         } else {
-            window.open("https://metamask.io/download/", "_blank", "noopener,noreferrer");
+            window.open("[https://metamask.io/download/](https://metamask.io/download/)", "_blank", "noopener,noreferrer");
         }
         return;
     }
@@ -191,6 +192,11 @@ async function handleVerification(event) {
         const [isValid, studentName, courseName, issueDate] =
             await contractReadOnly.verifyCertificate(certId);
 
+        if (currentPdfBlobUrl) {
+            URL.revokeObjectURL(currentPdfBlobUrl);
+            currentPdfBlobUrl = null;
+        }
+
         resultContainer.replaceChildren();
         const card = document.createElement("div");
         card.className = `result-card ${isValid ? "success" : "danger"}`;
@@ -208,6 +214,37 @@ async function handleVerification(event) {
             addResultRow(grid, "Course name:", courseName);
             addResultRow(grid, "Issue date:", issueDate);
             card.append(grid);
+
+            if (window.jspdf) {
+                const doc = buildCertificatePDF({ certId, studentName, courseName, issueDate });
+                const pdfBlob = doc.output("blob");
+                currentPdfBlobUrl = URL.createObjectURL(pdfBlob);
+
+                const previewWrap = document.createElement("div");
+                previewWrap.style.marginTop = "18px";
+
+                const iframe = document.createElement("iframe");
+                iframe.src = currentPdfBlobUrl;
+                iframe.title = `Certificate PDF for ${certId}`;
+                iframe.style.width = "100%";
+                iframe.style.height = "420px";
+                iframe.style.border = "1px solid #dce2ec";
+                iframe.style.borderRadius = "10px";
+                iframe.style.background = "#ffffff";
+
+                const downloadWrap = document.createElement("div");
+                downloadWrap.style.marginTop = "12px";
+
+                const downloadLink = document.createElement("a");
+                downloadLink.href = currentPdfBlobUrl;
+                downloadLink.download = `${certId}.pdf`;
+                downloadLink.className = "button button-primary";
+                downloadLink.textContent = "Download PDF Certificate";
+
+                downloadWrap.append(downloadLink);
+                previewWrap.append(iframe, downloadWrap);
+                card.append(previewWrap);
+            }
         } else {
             const message = document.createElement("p");
             message.textContent = `No valid certificate matching ID "${certId}" was found on the blockchain.`;
@@ -266,7 +303,14 @@ async function handleIssuance(event) {
         showTransactionStatus(transaction.hash);
         await transaction.wait();
 
-        showStatus(`Certificate ${certId} was successfully stored on Sepolia.`, "success");
+        if (window.jspdf) {
+            const doc = buildCertificatePDF({ certId, studentName, courseName, issueDate });
+            doc.save(`${certId}.pdf`);
+            showStatus(`Certificate ${certId} was stored on Sepolia and downloaded as a PDF.`, "success");
+        } else {
+            showStatus(`Certificate ${certId} was successfully stored on Sepolia.`, "success");
+        }
+
         if (issueForm) issueForm.reset();
     } catch (error) {
         console.error("Certificate issuance failed:", error);
@@ -274,6 +318,67 @@ async function handleIssuance(event) {
     } finally {
         updateIssueButton();
     }
+}
+
+function buildCertificatePDF({ certId, studentName, courseName, issueDate }) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+    // Outer & inner decorative borders
+    doc.setDrawColor(76, 94, 232); // matches --primary
+    doc.setLineWidth(3);
+    doc.rect(10, 10, 277, 190);
+    doc.setLineWidth(0.7);
+    doc.rect(15, 15, 267, 180);
+
+    // Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(76, 94, 232);
+    doc.text("CERTIVERIFY BLOCKCHAIN REGISTRY", 148.5, 42, { align: "center" });
+
+    doc.setFontSize(34);
+    doc.setTextColor(23, 32, 51);
+    doc.text("Certificate of Completion", 148.5, 62, { align: "center" });
+
+    // Body
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(14);
+    doc.setTextColor(101, 113, 135);
+    doc.text("This certifies that", 148.5, 86, { align: "center" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(28);
+    doc.setTextColor(23, 32, 51);
+    doc.text(studentName, 148.5, 104, { align: "center" });
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(14);
+    doc.setTextColor(101, 113, 135);
+    doc.text("has successfully completed the program", 148.5, 122, { align: "center" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(76, 94, 232);
+    doc.text(courseName, 148.5, 136, { align: "center" });
+
+    // Footer metadata
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+    doc.setTextColor(48, 59, 80);
+    doc.text(`Certificate ID: ${certId}`, 35, 168);
+    doc.text(`Issue Date: ${issueDate}`, 262, 168, { align: "right" });
+
+    doc.setFontSize(9);
+    doc.setTextColor(125, 135, 153);
+    doc.text(
+        `Verified on Ethereum Sepolia Testnet | Contract: ${CONTRACT_ADDRESS}`,
+        148.5,
+        184,
+        { align: "center" }
+    );
+
+    return doc;
 }
 
 function showTransactionStatus(hash) {
@@ -284,7 +389,7 @@ function showTransactionStatus(hash) {
 
     const message = document.createTextNode("Transaction submitted: ");
     const link = document.createElement("a");
-    link.href = `https://sepolia.etherscan.io/tx/${encodeURIComponent(hash)}`;
+    link.href = `[https://sepolia.etherscan.io/tx/$](https://sepolia.etherscan.io/tx/$){encodeURIComponent(hash)}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = `${hash.slice(0, 16)}...`;
