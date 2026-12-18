@@ -347,6 +347,89 @@ input:focus {
     display: none !important;
 }
 
+/* Admin Login Screen */
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 62vh;
+    padding: 32px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 28px;
+    border: 1px solid rgba(220, 226, 237, 0.85);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 12px 36px rgba(36, 49, 79, 0.045);
+}
+
+.login-card h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 24px;
+}
+
+.login-card p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.login-card label {
+    margin-top: 14px;
+}
+
+.login-card input {
+    min-height: 44px;
+}
+
+.login-error {
+    margin: 12px 0 0 !important;
+    color: var(--danger) !important;
+    font-size: 13px !important;
+    font-weight: 500;
+}
+
+.login-btn {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 20px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.login-btn:hover {
+    background: var(--primary-dark);
+}
+
+.login-btn:active {
+    transform: translateY(1px);
+}
+
+.back-link {
+    display: block;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.back-link:hover {
+    color: var(--primary);
+}
+
 @media (max-width: 560px) {
     .site-header {
         padding: 16px 18px;

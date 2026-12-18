@@ -21,56 +21,118 @@
         </div>
     </header>
 
-    <main class="page-shell">
-        <section class="hero">
-            <p class="eyebrow">Administrator portal</p>
-            <h1>Issue a certificate.<br><span>Anchor it on-chain.</span></h1>
-            <p class="hero-copy">Connect the contract deployer wallet to record immutable credentials on the Sepolia network.</p>
-        </section>
+    <!-- Admin Login Screen (shown first) -->
+    <section id="adminLoginScreen" class="login-wrapper">
+        <div class="login-card">
+            <h2>Admin Portal Login</h2>
+            <p>Enter your university administrator credentials to continue.</p>
 
-        <div id="networkWarning" class="banner banner-warning hidden" role="status">
-            Switch MetaMask to the Sepolia network to use this application.
-        </div>
-        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+            <form id="adminLoginForm">
+                <label for="adminUsername">Username</label>
+                <input type="text" id="adminUsername" placeholder="Enter username" required>
 
-        <section class="panel" aria-labelledby="issueHeading">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Administrator only</p>
-                    <h2 id="issueHeading">Issue a certificate</h2>
-                </div>
-                <span class="section-number">01</span>
-            </div>
-            <p class="section-copy">Connect the wallet that deployed the contract. Issuance requires an on-chain transaction.</p>
-            <form id="issueForm" class="issue-form">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="certId">Certificate ID</label>
-                        <input id="certId" name="certId" type="text" placeholder="e.g. CERT-2025-001" required>
-                    </div>
-                    <div class="field">
-                        <label for="studentName">Student name</label>
-                        <input id="studentName" name="studentName" type="text" placeholder="Full name" required>
-                    </div>
-                    <div class="field">
-                        <label for="courseName">Course name</label>
-                        <input id="courseName" name="courseName" type="text" placeholder="Course or program" required>
-                    </div>
-                    <div class="field">
-                        <label for="issueDate">Issue date</label>
-                        <input id="issueDate" name="issueDate" type="date" required>
-                    </div>
-                </div>
-                <button id="submitBtn" class="button button-primary" type="submit" disabled>Connect wallet first</button>
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter password" required>
+
+                <p id="loginError" class="login-error" style="display: none;">
+                    Invalid username or password.
+                </p>
+
+                <button type="submit" class="login-btn">Sign In</button>
+                <a href="index.html" class="back-link">&larr; Back to Verification Portal</a>
             </form>
-        </section>
+        </div>
+    </section>
 
-        <p class="privacy-note">Certificate details are stored publicly on the blockchain. Do not enter sensitive personal information.</p>
-    </main>
+    <!-- Existing Admin Dashboard (hidden until login succeeds) -->
+    <div id="adminDashboard" style="display: none;">
+        <main class="page-shell">
+            <section class="hero">
+                <p class="eyebrow">Administrator portal</p>
+                <h1>Issue a certificate.<br><span>Anchor it on-chain.</span></h1>
+                <p class="hero-copy">Connect the contract deployer wallet to record immutable credentials on the Sepolia network.</p>
+            </section>
+
+            <div id="networkWarning" class="banner banner-warning hidden" role="status">
+                Switch MetaMask to the Sepolia network to use this application.
+            </div>
+            <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+            <section class="panel" aria-labelledby="issueHeading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Administrator only</p>
+                        <h2 id="issueHeading">Issue a certificate</h2>
+                    </div>
+                    <span class="section-number">01</span>
+                </div>
+                <p class="section-copy">Connect the wallet that deployed the contract. Issuance requires an on-chain transaction.</p>
+                <form id="issueForm" class="issue-form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="certId">Certificate ID</label>
+                            <input id="certId" name="certId" type="text" placeholder="e.g. CERT-2025-001" required>
+                        </div>
+                        <div class="field">
+                            <label for="studentName">Student name</label>
+                            <input id="studentName" name="studentName" type="text" placeholder="Full name" required>
+                        </div>
+                        <div class="field">
+                            <label for="courseName">Course name</label>
+                            <input id="courseName" name="courseName" type="text" placeholder="Course or program" required>
+                        </div>
+                        <div class="field">
+                            <label for="issueDate">Issue date</label>
+                            <input id="issueDate" name="issueDate" type="date" required>
+                        </div>
+                    </div>
+                    <button id="submitBtn" class="button button-primary" type="submit" disabled>Connect wallet first</button>
+                </form>
+            </section>
+
+            <p class="privacy-note">Certificate details are stored publicly on the blockchain. Do not enter sensitive personal information.</p>
+        </main>
+    </div>
 
     <footer class="site-footer">
         <span>Certificate records on Sepolia</span>
         <span>Always verify the contract address before use</span>
     </footer>
+
+    <script>
+        (function () {
+            const ADMIN_USER = "Admin";           // Change to your preferred username
+            const ADMIN_PASS = "Admin123";   // Change to your preferred password
+            const SESSION_KEY = "certiverify_admin_unlocked";
+
+            const loginScreen = document.getElementById("adminLoginScreen");
+            const dashboard = document.getElementById("adminDashboard");
+            const loginForm = document.getElementById("adminLoginForm");
+            const errorMsg = document.getElementById("loginError");
+
+            function unlockDashboard() {
+                loginScreen.style.display = "none";
+                dashboard.style.display = "block";
+            }
+
+            if (sessionStorage.getItem(SESSION_KEY) === "true") {
+                unlockDashboard();
+            }
+
+            loginForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const user = document.getElementById("adminUsername").value.trim();
+                const pass = document.getElementById("adminPassword").value;
+
+                if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                    sessionStorage.setItem(SESSION_KEY, "true");
+                    errorMsg.style.display = "none";
+                    unlockDashboard();
+                } else {
+                    errorMsg.style.display = "block";
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
